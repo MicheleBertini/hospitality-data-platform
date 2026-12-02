@@ -77,25 +77,191 @@ flowchart TD
 | Version Control | Git, GitHub |
 | CI/CD | GitHub Actions |
 
+
+## Implemented Features
+
+### Historical Weather Data Pipeline
+
+The first component of the platform is a fully functional
+historical weather data ingestion pipeline based on the
+Open-Meteo Historical Weather API.
+
+Implemented capabilities:
+
+- REST API integration.
+- Configurable geographical coordinates and date ranges.
+- Raw data persistence in JSON format.
+- Data transformation using Pandas.
+- Standardised column names and data types.
+- Automated data quality validation.
+- Processed data export in CSV format.
+- Command-line interface (CLI).
+- Structured logging to console and file.
+- Exception handling and execution time monitoring.
+- Modular Python functions with type hints and docstrings.
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.12
+- Git
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/YOUR_USERNAME/hospitality-data-platform.git
+cd hospitality-data-platform
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate the virtual environment on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+On Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the required dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Usage
+
+### Default Execution
+
+```bash
+python src/ingestion/weather.py
+```
+
+### Historical Data Extraction
+
+Extract six years of daily weather data for Novara, Italy:
+
+```bash
+python src/ingestion/weather.py --start-date 2020-01-01 --end-date 2025-12-31
+```
+
+Expected output: 2,192 daily records.
+
+### Custom Geographical Location
+
+```bash
+python src/ingestion/weather.py --latitude 45.46 --longitude 9.19 --start-date 2025-01-01 --end-date 2025-12-31
+```
+
+### Debug Mode
+
+```bash
+python src/ingestion/weather.py --log-level DEBUG
+```
+
+### Available Arguments
+
+| Argument | Description | Default |
+| --- | --- | --- |
+| `--latitude` | Geographical latitude | 45.45 |
+| `--longitude` | Geographical longitude | 8.62 |
+| `--start-date` | Start date | 2025-01-01 |
+| `--end-date` | End date | 2025-01-07 |
+| `--timezone` | Timezone | Europe/Rome |
+| `--log-level` | Logging verbosity | INFO |
+
+For additional information:
+
+```bash
+python src/ingestion/weather.py --help
+```
+
+## Weather Pipeline Architecture
+
+```mermaid
+flowchart TD
+    A[Open-Meteo API] --> B[Data Extraction]
+    B --> C[Raw JSON Storage]
+    C --> D[Pandas Transformation]
+    D --> E{Data Quality Validation}
+    E -->|Passed| F[Processed CSV Storage]
+    E -->|Failed| G[Pipeline Failure]
+    B -.-> H[Logging]
+    D -.-> H
+    E -.-> H
+    F -.-> H
+    G -.-> H
+```
+
+## Data Quality Rules
+
+| Dimension | Validation Rule |
+| --- | --- |
+| Completeness | Dataset must not be empty |
+| Completeness | No missing values |
+| Uniqueness | No duplicate dates |
+| Consistency | Maximum temperature must be greater than or equal to minimum temperature |
+| Validity | Precipitation must be non-negative |
+
+## Generated Files
+
+| File | Description |
+| --- | --- |
+| `data/raw/weather.json` | Original API response |
+| `data/processed/weather.csv` | Transformed and validated weather data |
+| `logs/weather_pipeline.log` | Pipeline execution logs |
+
+Generated datasets and logs are excluded from version control.
+They are automatically created during pipeline execution.
+
+## Current Limitations
+
+- Output datasets are overwritten on each execution.
+- Incremental data loading is not yet implemented.
+- Full schema and date coverage validation are not yet implemented.
+- Automated unit tests are planned.
+- Database integration is planned.
+
+## Data Source
+
+Weather data is provided by Open-Meteo:
+
+https://open-meteo.com/
+
 ## Development Roadmap
+
 
 ### Phase 0 - Project Setup
 - [x] Initialise GitHub repository
 - [x] Configure local development environment
 - [x] Define project objectives and architecture
-- [ ] Initialise Python virtual environment
+- [x] Initialise Python virtual environment
 
 ### Phase 1 - Data Ingestion
-- [ ] Connect to weather API
-- [ ] Collect historical weather data
+- [x] Connect to weather API
+- [x] Collect historical weather data
+- [x] Implement raw data storage
+- [x] Implement configurable command-line arguments
+- [x] Implement error handling and logging
 - [ ] Import booking data
 - [ ] Integrate tourism open data
-- [ ] Implement error handling and logging
 
 ### Phase 2 - Data Transformation
-- [ ] Clean and standardise datasets
-- [ ] Handle missing values and duplicates
-- [ ] Implement data quality checks
+- [x] Standardise weather data column names
+- [x] Convert weather data types
+- [x] Implement basic data quality checks
+- [ ] Implement missing value and duplicate handling strategies
 - [ ] Integrate multiple data sources
 - [ ] Develop automated tests
 

@@ -6,6 +6,7 @@ __pycache__/
 .venv/
 venv/
 env/
+.venv_old/
 
 # Environment variables and credentials
 .env
@@ -20,6 +21,7 @@ env/
 
 # Logs
 *.log
+logs/
 
 # Testing
 .pytest_cache/
@@ -28,3 +30,7 @@ env/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Generated datasets
+data/raw/
+data/processed/
