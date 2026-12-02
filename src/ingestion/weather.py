@@ -23,16 +23,26 @@ DEFAULT_TIMEZONE = "Europe/Rome"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+# Original file paths
 RAW_PATH = PROJECT_ROOT / "data" / "raw" / "weather.json"
 
 PROCESSED_PATH = (
     PROJECT_ROOT / "data" / "processed" / "weather.csv"
 )
 
+# Partitioned data directories
+RAW_WEATHER_DIR = (
+    PROJECT_ROOT / "data" / "raw" / "weather"
+)
+
+PROCESSED_WEATHER_DIR = (
+    PROJECT_ROOT / "data" / "processed" / "weather"
+)
+
+# Logging configuration
 LOG_PATH = PROJECT_ROOT / "logs" / "weather_pipeline.log"
 
 logger = logging.getLogger(__name__)
-
 
 # ==========================================
 # 2. LOGGING CONFIGURATION
@@ -302,27 +312,195 @@ def validate_weather_data(df: pd.DataFrame) -> None:
 # ==========================================
 # 9. PROCESSED DATA STORAGE
 # ==========================================
+def build_location_id(
+    latitude: float,
+    longitude: float
+) -> str:
+    """Create a unique identifier for a geographic location."""
+
+    return f"{latitude}_{longitude}"
+
+def build_raw_weather_path(
+    latitude: float,
+    longitude: float,
+    start_date: str,
+    end_date: str
+) -> Path:
+    """Build the raw weather file path."""
+
+    location_id = build_location_id(
+        latitude,
+        longitude
+    )
+
+    filename = f"{start_date}_{end_date}.json"
+
+    return (
+        RAW_WEATHER_DIR
+        / f"location={location_id}"
+        / filename
+    )    
+
+def merge_weather_data(
+    existing_df: pd.DataFrame,
+    new_df: pd.DataFrame
+) -> pd.DataFrame:
+    """Merge existing and incoming weather records."""
+
+    merged_df = pd.concat(
+        [existing_df, new_df],
+        ignore_index=True
+    )
+
+    merged_df = merged_df.drop_duplicates(
+        subset=["date"],
+        keep="last"
+    )
+
+    merged_df = merged_df.sort_values(
+        by="date"
+    ).reset_index(drop=True)
+
+    return merged_df
+
+def save_partitioned_weather_data(
+    df: pd.DataFrame,
+    base_path: Path,
+    latitude: float,
+    longitude: float
+) -> None:
+    """Save weather data using partitioning and upsert."""
+
+    # Identify geographic location
+    location_id = build_location_id(
+        latitude,
+        longitude
+    )
+
+    # Create a copy of the original DataFrame
+    partitioned_df = df.copy()
+
+    # Extract the year
+    partitioned_df["year"] = partitioned_df["date"].dt.year
+
+    # Process each annual partition
+    for year, year_df in partitioned_df.groupby("year"):
+
+        partition_path = (
+            base_path
+            / f"location={location_id}"
+            / f"year={year}"
+        )
+
+        partition_path.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        file_path = partition_path / "weather.parquet"
+
+        # Remove partition column
+        year_df = year_df.drop(columns=["year"])
+
+        year_df = year_df.reset_index(drop=True)
+
+        # Check if the partition already exists
+        if file_path.exists():
+
+            existing_df = pd.read_parquet(file_path)
+
+            logger.info(
+                "Existing partition found: %s | %s",
+                location_id,
+                year
+            )
+
+            logger.info(
+                "Existing records: %d",
+                len(existing_df)
+            )
+
+            # Merge historical and incoming data
+            final_df = merge_weather_data(
+                existing_df,
+                year_df
+            )
+
+        else:
+
+            logger.info(
+                "Creating new partition: %s | %s",
+                location_id,
+                year
+            )
+
+            final_df = year_df
+
+        # Validate final dataset
+        validate_weather_data(final_df)
+
+        # Write to a temporary file
+        temp_path = file_path.with_suffix(".tmp")
+
+        final_df.to_parquet(
+            temp_path,
+            engine="pyarrow",
+            compression="snappy",
+            index=False
+        )
+
+        # Replace the final file
+        temp_path.replace(file_path)
+
+        logger.info(
+            "Partition saved: %s | Records: %d",
+            file_path,
+            len(final_df)
+        )    
 
 def save_processed_data(df: pd.DataFrame, path: Path) -> None:
-    """Save the validated DataFrame as a CSV file."""
+    """Save validated weather data in CSV and Parquet formats."""
 
     path.parent.mkdir(parents=True, exist_ok=True)
 
+    # Save CSV file
     df.to_csv(
         path,
         index=False,
         encoding="utf-8"
     )
 
-    logger.info("Processed weather data saved to: %s", path)
+    logger.info("CSV weather data saved to: %s", path)
 
+    # Define Parquet output path
+    parquet_path = path.with_suffix(".parquet")
+
+    # Save Parquet file
+    df.to_parquet(
+        parquet_path,
+        engine="pyarrow",
+        compression="snappy",
+        index=False
+    )
+
+    logger.info("Parquet weather data saved to: %s", parquet_path)
+
+    # Compare file sizes
+    csv_size = path.stat().st_size
+    parquet_size = parquet_path.stat().st_size
+
+    logger.info("CSV file size: %.2f KB", csv_size / 1024)
+    logger.info("Parquet file size: %.2f KB", parquet_size / 1024)
+
+    reduction = (1 - parquet_size / csv_size) * 100
+
+    logger.info("Parquet size reduction: %.2f%%", reduction)
 
 # ==========================================
-# 10. MAIN PIPELINE
+# MAIN PIPELINE
 # ==========================================
 
 def main() -> None:
-    """Execute the complete weather data ingestion pipeline."""
 
     args = parse_arguments()
 
@@ -332,31 +510,62 @@ def main() -> None:
 
     logger.info("Weather pipeline started.")
 
+    logger.info("Latitude: %s", args.latitude)
+    logger.info("Longitude: %s", args.longitude)
+    logger.info("Start date: %s", args.start_date)
+    logger.info("End date: %s", args.end_date)
+    logger.info("Timezone: %s", args.timezone)
+
     try:
 
+        # 1. Build API parameters
         params = build_api_params(args)
 
-        logger.info("Latitude: %s", args.latitude)
-        logger.info("Longitude: %s", args.longitude)
-        logger.info("Start date: %s", args.start_date)
-        logger.info("End date: %s", args.end_date)
-        logger.info("Timezone: %s", args.timezone)
+        # 2. Extract weather data
+        raw_data = extract_weather_data(
+            API_URL,
+            params
+        )
 
-        data = extract_weather_data(API_URL, params)
+        # 3. Build dynamic raw file path
+        raw_path = build_raw_weather_path(
+            args.latitude,
+            args.longitude,
+            args.start_date,
+            args.end_date
+        )
 
-        save_raw_data(data, RAW_PATH)
+        # 4. Save raw data
+        save_raw_data(
+            raw_data,
+            raw_path
+        )
 
-        df = transform_weather_data(data)
+        # 5. Transform data
+        df = transform_weather_data(raw_data)
 
+        # 6. Explore data
         explore_weather_data(df)
 
+        # 7. Validate data
         validate_weather_data(df)
 
-        save_processed_data(df, PROCESSED_PATH)
+        # 8. Save partitioned data with upsert
+        save_partitioned_weather_data(
+            df=df,
+            base_path=PROCESSED_WEATHER_DIR,
+            latitude=args.latitude,
+            longitude=args.longitude
+        )
 
-        logger.info("Total records processed: %s", len(df))
+        logger.info(
+            "Total records processed: %d",
+            len(df)
+        )
 
-        logger.info("Weather pipeline completed successfully.")
+        logger.info(
+            "Weather pipeline completed successfully."
+        )
 
     except Exception:
 
