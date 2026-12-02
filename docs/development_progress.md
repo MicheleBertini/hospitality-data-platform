@@ -1,93 +1,75 @@
 # Development Progress
 
-Last updated: 2026-12-02
+**Last update:** 2026-12-02
 
 ## Completed
 
-- GitHub repository and local development environment.
-- Python 3.12 virtual environment.
-- Open-Meteo REST API ingestion.
-- Weather data transformation and validation.
-- Structured logging and exception handling.
-- Command-line interface.
-- 14 automated tests.
-- GitHub Actions Continuous Integration.
-- Bronze and Silver data lake layers.
-- Apache Parquet with Snappy compression.
-- Geographic and temporal partitioning.
-- Column pruning and partition pruning.
-- Incremental loading and upsert operations.
-- Idempotent record handling.
-- Multi-location data ingestion.
-- Updated project README.
+- GitHub repository and Python virtual environment setup
+- Weather API ingestion pipeline
+- Data validation and logging
+- CSV vs Parquet benchmarking
+- Partitioned Parquet storage
+- Incremental weather data loading
+- Automated testing and GitHub Actions CI
+- Synthetic booking data generation
+- Booking data ingestion and validation
+- Room-night dataset transformation
+- Weather and booking data integration
+- PostgreSQL 18.7 installation
+- Database schema design
+- Core relational tables and constraints
+- Python–PostgreSQL connection
+- Environment variable management
+- Staging table creation
+- Transactional bulk loading using COPY
+- Source-to-destination record count validation
 
-## Current Weather Dataset
+## Current Database Status
 
-- 2,588 records.
-- 2 geographic locations.
-- 8 physical partitions.
-- 0 duplicate composite keys.
+**Database:** `hospitality_db`
 
-## Current Step
+### Schemas
 
-Step 43 - Booking Data Modelling.
+- `staging`
+- `core`
+- `analytics`
 
-The relational data model has been defined but
-not yet implemented.
+### Staging Data
 
-### Proposed Tables
+| Dataset       | Staging records |
+|---------------|----------------:|
+| properties    |               5 |
+| rooms         |              20 |
+| bookings      |           5,509 |
+| booking_rooms |           7,588 |
+| weather       |           4,415 |
+| **Total**     |      **17,537** |
 
-- properties
-- rooms
-- bookings
-- booking_rooms
+All staging datasets have been successfully loaded and validated.
 
-### Business Rules
+Core tables have been created but are still empty.
 
-- Each property can contain multiple rooms.
-- Each booking can include multiple rooms.
-- Each room can belong to multiple bookings over time.
-- The booking_rooms table links bookings and rooms.
-- Composite key: booking_id + room_id.
-- Room combinations must not be stored as A-B or A-B-C.
-- Overlapping reservations for the same room are forbidden.
-- Check-out dates are excluded from occupied nights.
-- All rooms within a booking share the same stay dates.
-- Booking amounts must not be double-counted.
-- Synthetic data will be used to protect guest privacy.
+## Next Step
 
-### Decisions Still Required
+### Step 60 — Staging to Core
 
-- Booking channels.
-- Meaning of b_flag.
-- Tax and commission calculation.
-- Gross and net revenue calculation.
-- Revenue allocation across booked rooms.
+- SQL-based data quality checks
+- INSERT INTO SELECT
+- ON CONFLICT
+- Upsert operations
+- Transaction management
+- Referential integrity validation
+- Source-to-target reconciliation
 
-## Next Steps
+## Future Roadmap
 
-- [ ] Finalise booking business rules.
-- [ ] Implement src/generators/generate_bookings.py.
-- [ ] Generate synthetic properties and rooms.
-- [ ] Generate realistic non-overlapping bookings.
-- [ ] Generate booking_rooms associations.
-- [ ] Implement src/ingestion/bookings.py.
-- [ ] Validate relational integrity.
-- [ ] Save booking datasets in Parquet.
-- [ ] Integrate booking and weather data.
-- [ ] Configure PostgreSQL.
-- [ ] Develop SQL queries and dimensional models.
-
-## Development Priorities
-
-Focus primarily on Data Engineering:
-
-- SQL and PostgreSQL.
-- Relational and dimensional modelling.
-- Multi-source data integration.
-- Incremental processing.
-- PySpark and Delta Lake.
-- Data orchestration.
-
-The project must remain executable locally without
-requiring a corporate Databricks account.
+- [ ] Staging to Core
+- [ ] Advanced SQL transformations
+- [ ] Window functions
+- [ ] Dimensional modelling and Star Schema
+- [ ] Analytical Data Warehouse
+- [ ] PySpark and Delta Lake
+- [ ] Pipeline orchestration
+- [ ] Power BI dashboards
+- [ ] Machine Learning and forecasting
+- [ ] AI-powered SQL assistant
