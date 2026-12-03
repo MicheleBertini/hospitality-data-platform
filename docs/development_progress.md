@@ -1,75 +1,46 @@
-# Development Progress
+## Development Update — 2026-12-03
 
-**Last update:** 2026-12-02
+### Completed
+- PostgreSQL staging and core validation.
+- Automated database loading pipeline with transaction management.
+- Database rollback test.
+- SQL revenue and occupancy analysis.
+- Five reusable analytical SQL views.
+- Analytical Data Warehouse with a simplified Star Schema.
+- Integration of booking and weather data.
+- Power BI dashboard connected to PostgreSQL.
+- Business Overview page.
+- Weather & Occupancy page.
+- DAX measures, relationships and interactive filters.
 
-## Completed
+### Current Dataset
 
-- GitHub repository and Python virtual environment setup
-- Weather API ingestion pipeline
-- Data validation and logging
-- CSV vs Parquet benchmarking
-- Partitioned Parquet storage
-- Incremental weather data loading
-- Automated testing and GitHub Actions CI
-- Synthetic booking data generation
-- Booking data ingestion and validation
-- Room-night dataset transformation
-- Weather and booking data integration
-- PostgreSQL 18.7 installation
-- Database schema design
-- Core relational tables and constraints
-- Python–PostgreSQL connection
-- Environment variable management
-- Staging table creation
-- Transactional bulk loading using COPY
-- Source-to-destination record count validation
+| Metric | Value |
+|---|---:|
+| Properties | 5 |
+| Rooms | 20 |
+| Bookings | 5,509 |
+| Available room nights | 43,840 |
+| Occupied room nights | 24,502 |
+| Occupancy rate | 55.89% |
+| Gross revenue | €2,227,342 |
+| ADR | €90.90 |
+| RevPAR | €50.81 |
 
-## Current Database Status
+### Current Limitations
+- Synthetic booking data.
+- Static Data Warehouse tables requiring a refresh process.
+- Weather conditions are not directly involved in the synthetic booking generation.
 
-**Database:** `hospitality_db`
+### Next Steps
+1. Build a simple occupancy forecasting model in Python.
+2. Develop an AI chatbot connected to the analytical database.
+3. Finalise the README and project documentation.
 
-### Schemas
+### Development Approach
+Keep the remaining implementation simple, practical and focused
+on the final chatbot, avoiding unnecessary infrastructure complexity.
 
-- `staging`
-- `core`
-- `analytics`
-
-### Staging Data
-
-| Dataset       | Staging records |
-|---------------|----------------:|
-| properties    |               5 |
-| rooms         |              20 |
-| bookings      |           5,509 |
-| booking_rooms |           7,588 |
-| weather       |           4,415 |
-| **Total**     |      **17,537** |
-
-All staging datasets have been successfully loaded and validated.
-
-Core tables have been created but are still empty.
-
-## Next Step
-
-### Step 60 — Staging to Core
-
-- SQL-based data quality checks
-- INSERT INTO SELECT
-- ON CONFLICT
-- Upsert operations
-- Transaction management
-- Referential integrity validation
-- Source-to-target reconciliation
-
-## Future Roadmap
-
-- [ ] Staging to Core
-- [ ] Advanced SQL transformations
-- [ ] Window functions
-- [ ] Dimensional modelling and Star Schema
-- [ ] Analytical Data Warehouse
-- [ ] PySpark and Delta Lake
-- [ ] Pipeline orchestration
-- [ ] Power BI dashboards
-- [ ] Machine Learning and forecasting
-- [ ] AI-powered SQL assistant
+### Current Project Status
+- **Last completed step:** Step 65 — Power BI Dashboard.
+- **Next step:** Step 66 — Machine Learning: Occupancy Forecasting.
