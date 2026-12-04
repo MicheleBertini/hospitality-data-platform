@@ -35,3 +35,7 @@ Thumbs.db
 # Generated datasets
 data/raw/
 data/processed/
+
+# Generated machine learning models
+models/*.joblib
+models/*.pkl

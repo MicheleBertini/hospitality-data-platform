@@ -1,1112 +1,567 @@
 # Hospitality Data & AI Platform
 
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-4479A1)
-![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas&logoColor=white)
-![Parquet](https://img.shields.io/badge/Apache-Parquet-blue)
-![Data Engineering](https://img.shields.io/badge/Data-Engineering-blue)
-![AI Engineering](https://img.shields.io/badge/AI-Engineering-purple)
-![Tests](https://img.shields.io/badge/Tests-14%20Passed-brightgreen)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+An end-to-end data engineering and analytics platform
+for the hospitality industry, integrating automated
+data ingestion, data quality, relational databases,
+dimensional modelling, business intelligence,
+machine learning and generative AI.
 
-## Project Overview
+## 1. Project Overview
 
-Hospitality Data & AI Platform is an end-to-end project designed
-to build a scalable, automated and intelligent data infrastructure
-for the hospitality industry.
+This project simulates a complete data platform for
+a hospitality business operating five properties
+across Novara and Milan, Italy.
 
-Inspired by a real hospitality business, the project aims to
-integrate multiple data sources, automate data processing,
-generate business insights, forecast demand and enable
-AI-powered data interaction.
+The main objective is to demonstrate how raw data
+can be transformed into reliable, structured and
+actionable information through an end-to-end
+data engineering architecture.
 
-The project combines Data Engineering, Data Analytics,
-Machine Learning and Artificial Intelligence within
-a unified architecture.
+The platform combines real historical weather data
+with synthetic hospitality booking data.
 
-Particular emphasis is placed on data architecture,
-incremental processing, storage optimisation, data quality
-and reproducible data pipelines.
+## 2. Technology Stack
 
-## Project Objectives
+| Area | Technologies |
+|---|---|
+| Programming | Python |
+| Data Processing | Pandas, NumPy |
+| Data Ingestion | REST API, Open-Meteo |
+| Data Storage | JSON, CSV, Apache Parquet |
+| Database | PostgreSQL |
+| Data Analytics | SQL |
+| Data Modelling | Star Schema |
+| Business Intelligence | Power BI, DAX |
+| Machine Learning | Scikit-learn, Random Forest |
+| Generative AI | Qwen 2.5 1.5B, Ollama |
+| SQL Validation | SQLGlot |
+| Web Application | Streamlit |
+| Testing | Pytest |
+| Continuous Integration | GitHub Actions |
+| Version Control | Git, GitHub |
 
-- Collect data from heterogeneous sources.
-- Design and implement automated ETL pipelines.
-- Build a structured local data lake.
-- Implement efficient data storage and partitioning strategies.
-- Develop incremental and idempotent data pipelines.
-- Ensure data quality, consistency and reliability.
-- Build a relational data warehouse.
-- Develop interactive business intelligence dashboards.
-- Implement machine learning models for demand forecasting.
-- Develop an AI assistant for natural language data querying.
-- Ensure reproducibility through testing and containerisation.
-
-## Data Sources
-
-| Source | Description | Format | Status |
-| --- | --- | --- | --- |
-| Bookings | Reservations, stays and revenue | CSV / Excel | Planned |
-| Weather | Historical meteorological data | REST API / JSON | Implemented |
-| Tourism | Tourism statistics and demand trends | Open Data | Planned |
-| Calendar | Holidays, weekends and seasonality | Python | Planned |
-| Local Events | Regional events and attractions | API / Open Data | Planned |
-
-## Proposed Architecture
-
-The platform follows a layered data architecture inspired
-by the Medallion Architecture pattern.
+## 3. System Architecture
 
 ```mermaid
 flowchart TD
-    A[Booking Data] --> D[Data Ingestion]
-    B[Weather API] --> D
-    C[Tourism Open Data] --> D
-    K[Calendar and Events] --> D
+    A[Open-Meteo API] --> C[Raw Data Layer]
+    B[Synthetic Booking Generator] --> C
 
-    D --> E[Bronze Layer - Raw Data]
-    E --> F[Data Transformation]
-    F --> G[Data Quality and Validation]
-    G --> H[Silver Layer - Partitioned Parquet]
-    H --> I[Data Integration]
-    I --> J[Gold Layer - Analytical Data Warehouse]
+    C --> D[Python ETL Pipeline]
+    D --> E[Data Quality Validation]
+    E --> F[Processed Parquet Storage]
 
-    J --> L[Business Intelligence]
-    J --> M[Machine Learning]
-    J --> N[AI Assistant]
+    F --> G[PostgreSQL Staging Layer]
+    G --> H[PostgreSQL Core Layer]
+    H --> I[Analytics Data Warehouse]
 
-    M --> N
+    I --> J[Power BI Dashboard]
+    I --> K[Machine Learning Pipeline]
+    I --> L[Hybrid Text-to-SQL Assistant]
+
+    K --> M[Streamlit Application]
+    L --> M
+
+    N[Local Qwen LLM via Ollama] --> L
 ```
 
-### Bronze Layer
+## 4. Dataset
 
-Stores raw data extracted from external sources.
-
-Current implementation:
-
-- Original Open-Meteo API responses.
-- JSON file format.
-- Geographic organisation.
-- Extraction date range identification.
-- Preservation of source-level data.
-
-### Silver Layer
-
-Stores transformed, standardised and validated data.
-
-Current implementation:
-
-- Apache Parquet file format.
-- Snappy compression.
-- Hive-style partitioning.
-- Geographic and temporal organisation.
-- Incremental loading.
-- Upsert operations.
-- Duplicate prevention.
-
-### Gold Layer
-
-Will contain integrated business-oriented datasets.
-
-Planned implementation:
-
-- PostgreSQL Data Warehouse.
-- Fact and dimension tables.
-- Star Schema dimensional modelling.
-- Business KPIs and aggregated metrics.
-- Machine learning features.
-- Analytical datasets for BI and AI applications.
-
-## Technology Stack
-
-| Category | Technologies | Status |
-| --- | --- | --- |
-| Programming | Python | Implemented |
-| Query Languages | SQL | Planned |
-| Data Ingestion | REST APIs, Requests, JSON | Implemented |
-| Data Processing | Pandas | Implemented |
-| Data Storage | Apache Parquet, PyArrow | Implemented |
-| Data Compression | Snappy | Implemented |
-| Logging | Python Logging | Implemented |
-| Testing | Pytest | Implemented |
-| Version Control | Git, GitHub | Implemented |
-| Continuous Integration | GitHub Actions | Implemented |
-| Relational Database | PostgreSQL | Planned |
-| Big Data Processing | PySpark | Planned |
-| Lakehouse | Delta Lake | Planned |
-| Orchestration | Apache Airflow | Planned |
-| Data Visualisation | Power BI | Planned |
-| Machine Learning | Scikit-learn, XGBoost | Planned |
-| MLOps | MLflow | Planned |
-| AI Engineering | LLMs, Text-to-SQL, FastAPI | Planned |
-| Containerisation | Docker | Planned |
-
-## Implemented Features
-
-### Historical Weather Data Pipeline
-
-The first component of the platform is a historical
-weather data ingestion pipeline based on the
-Open-Meteo Historical Weather API.
-
-Implemented capabilities:
-
-- REST API integration.
-- Configurable geographical coordinates and date ranges.
-- Configurable timezone and logging verbosity.
-- Raw data persistence in JSON format.
-- Data transformation using Pandas.
-- Standardised column names and data types.
-- Automated data quality validation.
-- Apache Parquet storage.
-- Snappy compression.
-- Geographic and temporal partitioning.
-- Incremental data loading with explicit date ranges.
-- Upsert logic for overlapping historical records.
-- Idempotent record handling.
-- Multi-location data ingestion.
-- Atomic replacement of individual Parquet files.
-- Command-line interface (CLI).
-- Structured logging to console and file.
-- Exception handling and execution time monitoring.
-- Modular Python functions with type hints and docstrings.
-- Automated unit testing.
-- Continuous Integration with GitHub Actions.
-
-## Weather Pipeline Architecture
-
-```mermaid
-flowchart TD
-    A[Open-Meteo API] --> B[Data Extraction]
-    B --> C[Bronze Layer - Raw JSON Storage]
-    B --> D[Pandas Transformation]
-    D --> E{Data Quality Validation}
-
-    E -->|Failed| F[Pipeline Failure]
-    E -->|Passed| G[Geographic and Temporal Partitioning]
-
-    G --> H{Partition Exists?}
-
-    H -->|Yes| I[Read Existing Data]
-    I --> J[Merge and Deduplicate]
-    H -->|No| K[Create New Partition]
-
-    J --> L[Final Data Quality Validation]
-    K --> L
-
-    L --> M[Temporary Parquet File]
-    M --> N[Atomic File Replacement]
-    N --> O[Silver Layer - Partitioned Parquet]
-
-    B -.-> P[Logging]
-    D -.-> P
-    E -.-> P
-    J -.-> P
-    F -.-> P
-    O -.-> P
-```
-
-## Data Lake Storage Architecture
-
-The local data lake is organised into raw and
-processed storage layers.
-
-### Raw Data - Bronze Layer
-
-Original API responses are stored in JSON format.
-
-Files are organised by geographical coordinates
-and extraction date ranges.
-
-```text
-data/
-└── raw/
-    └── weather/
-        ├── location=45.45_8.62/
-        │   ├── 2020-01-01_2025-12-31.json
-        │   ├── 2025-01-01_2025-01-31.json
-        │   └── 2026-01-01_2026-01-31.json
-        │
-        └── location=45.46_9.19/
-            └── 2025-01-01_2025-12-31.json
-```
-
-### Processed Data - Silver Layer
-
-Validated weather records are stored in Apache Parquet
-using Hive-style partitioning.
-
-The partitioning strategy is based on:
-
-- Geographic location.
-- Calendar year.
-
-```text
-data/
-└── processed/
-    └── weather/
-        ├── location=45.45_8.62/
-        │   ├── year=2020/
-        │   │   └── weather.parquet
-        │   ├── year=2021/
-        │   │   └── weather.parquet
-        │   ├── year=2022/
-        │   │   └── weather.parquet
-        │   ├── year=2023/
-        │   │   └── weather.parquet
-        │   ├── year=2024/
-        │   │   └── weather.parquet
-        │   ├── year=2025/
-        │   │   └── weather.parquet
-        │   └── year=2026/
-        │       └── weather.parquet
-        │
-        └── location=45.46_9.19/
-            └── year=2025/
-                └── weather.parquet
-```
-
-Each geographic and annual partition contains
-a deterministically named Parquet file.
-
-This architecture supports selective data access,
-historical data preservation and incremental updates.
-
-## Weather Data Schema
-
-The processed weather dataset contains the following fields:
-
-| Column | Data Type | Description |
-| --- | --- | --- |
-| `date` | Datetime | Observation date |
-| `temperature_max` | Float | Maximum daily temperature in Celsius |
-| `temperature_min` | Float | Minimum daily temperature in Celsius |
-| `precipitation_mm` | Float | Total daily precipitation in millimetres |
-| `location` | Partition field | Geographic coordinate identifier |
-| `year` | Partition field | Calendar year |
-
-The `location` and `year` fields are derived from
-the Hive-style partition directory structure when
-reading the complete dataset.
-
-### Logical Composite Key
-
-Each weather observation is uniquely identified by:
-
-```sql
-PRIMARY KEY (location, date)
-```
-
-This is currently a logical uniqueness constraint
-managed by the pipeline rather than a database-enforced
-primary key.
-
-The location identifier is generated using the
-latitude and longitude supplied to the API.
-
-For example:
-
-```text
-45.45_8.62
-```
-
-This allows observations from multiple geographic
-locations to coexist without generating duplicate keys.
-
-## Incremental Loading Strategy
-
-The weather pipeline supports several ingestion scenarios:
-
-| Scenario | Description | Status |
-| --- | --- | --- |
-| Initial Load | First historical data acquisition | Verified |
-| Repeated Load | Re-execution with identical parameters | Verified |
-| Overlapping Load | Acquisition of previously stored dates | Verified |
-| Incremental Load | Acquisition of additional historical dates | Verified |
-| Multi-location Load | Acquisition for different geographic locations | Verified |
-
-### Upsert Logic
-
-Existing annual partitions are updated using
-an Upsert (Update + Insert) strategy.
-
-The update process consists of:
-
-1. Reading existing historical records.
-2. Concatenating existing and incoming data.
-3. Removing duplicate dates.
-4. Prioritising incoming records for overlapping dates.
-5. Sorting records chronologically.
-6. Validating the resulting dataset.
-7. Writing the updated dataset to a temporary file.
-8. Replacing the existing Parquet file.
-
-```mermaid
-flowchart LR
-    A[Existing Records] --> C[Concatenate]
-    B[Incoming Records] --> C
-    C --> D[Deduplicate by Date]
-    D --> E[Prioritise Incoming Records]
-    E --> F[Sort and Validate]
-    F --> G[Updated Partition]
-```
-
-This approach preserves historical observations
-while allowing previously acquired values to be updated.
-
-### Idempotency
-
-Repeated execution of the same acquisition does not
-introduce duplicate records.
-
-If the source data remains unchanged, the resulting
-logical dataset remains unchanged.
-
-This behaviour has been verified through repeated
-and overlapping historical acquisitions.
-
-### Atomic File Replacement
-
-Updated partitions are initially written to temporary files.
-
-The existing Parquet file is replaced only after
-the new file has been successfully written.
-
-This reduces the risk of corrupting an existing partition
-during a failed write operation.
-
-Atomicity applies to individual files rather than
-the complete multi-partition dataset.
-
-## Data Quality Rules
-
-| Dimension | Validation Rule |
-| --- | --- |
-| Completeness | Dataset must not be empty |
-| Completeness | No missing values |
-| Uniqueness | No duplicate dates within an individual location |
-| Consistency | Maximum temperature must be greater than or equal to minimum temperature |
-| Validity | Precipitation must be non-negative |
-
-Data quality validation is performed both before
-partitioned storage and after merging incoming
-records with existing historical observations.
-
-Invalid datasets raise exceptions and interrupt
-the current processing operation.
-
-## Storage and Query Optimisation
-
-Several local experiments were conducted to investigate
-the performance characteristics of different storage formats
-and query optimisation techniques.
-
-### CSV vs Parquet
-
-The initial benchmark used 2,192 daily weather observations
-covering the period from January 2020 to December 2025.
-
-| Metric | CSV | Parquet |
-| --- | ---: | ---: |
-| File size | 54.75 KB | 31.46 KB |
-| Full dataset reading | 1.4184 ms | 2.1211 ms |
-| Single column reading | 1.1756 ms | 1.7933 ms |
-| Date type preservation | No | Yes |
-| Integrated compression | No | Yes |
-| Column-oriented storage | No | Yes |
-
-Parquet achieved a storage reduction of approximately
-42.55% compared with CSV.
-
-CSV was faster in this small-scale experiment due to
-the limited dataset size and Parquet reading overhead.
-
-The full dataset reading comparison also involves
-different date types, as Parquet preserves the
-Datetime schema without additional conversion.
-
-### Partitioning Experiment
-
-The original historical dataset was divided into
-six annual Parquet partitions.
-
-| Year | Records | File Size |
-| --- | ---: | ---: |
-| 2020 | 366 | 9.24 KB |
-| 2021 | 365 | 9.18 KB |
-| 2022 | 365 | 9.20 KB |
-| 2023 | 365 | 9.20 KB |
-| 2024 | 366 | 9.28 KB |
-| 2025 | 365 | 9.22 KB |
-| **Total** | **2,192** | **55.32 KB** |
-
-The partitioned dataset occupied more space than
-the original non-partitioned Parquet file.
-
-This demonstrates the trade-off between partitioning
-granularity, file metadata overhead and compression
-efficiency.
-
-It also illustrates the Small Files Problem commonly
-encountered in large-scale data engineering systems.
-
-### Query Optimisation
-
-Three query strategies were evaluated:
-
-- Full dataset scan.
-- Partition pruning.
-- Combined partition and column pruning.
-
-All strategies returned the same analytical result:
-an average daily maximum temperature of 18.8058 degrees
-Celsius for 2025.
-
-| Query Strategy | Execution Time | Time Reduction |
-| --- | ---: | ---: |
-| Full Scan | 5.1938 ms | Baseline |
-| Partition Pruning | 3.9729 ms | 23.51% |
-| Partition and Column Pruning | 3.4999 ms | 32.61% |
-
-Execution times represent the median of 100 repetitions.
-
-The experiments demonstrate the following concepts:
-
-- Column Pruning.
-- Partition Pruning.
-- Predicate Pushdown.
-- Column-oriented storage.
-- Schema preservation.
-- Storage compression.
-- Partitioning granularity.
-- Small Files Problem.
-
-These benchmarks were performed on a small local dataset
-and are not intended to represent production-scale
-performance.
-
-## Current Dataset
-
-The following metrics describe the locally generated
-reference dataset after the incremental and multi-location
-ingestion experiments.
+The dataset covers the period from January 2020
+to December 2025.
 
 | Metric | Value |
-| --- | ---: |
-| Daily weather records | 2,588 |
-| Geographic locations | 2 |
-| Physical partitions | 8 |
-| Duplicate composite keys | 0 |
-| Automated unit tests implemented | 14 |
+|---|---:|
+| Properties | 5 |
+| Rooms | 20 |
+| Bookings | 5,509 |
+| Booking-room records | 7,588 |
+| Guests | 15,835 |
+| Available room nights | 43,840 |
+| Occupied room nights | 24,502 |
+| Guest nights | 50,892 |
+| Historical period | 2020–2025 |
 
-### Geographic and Temporal Coverage
+Weather data is retrieved from the Open-Meteo
+Historical Weather API.
 
-| Location | Coordinates | Period | Records |
-| --- | --- | --- | ---: |
-| Novara, Italy | 45.45, 8.62 | 2020-01-01 to 2026-01-31 | 2,223 |
-| Milan, Italy | 45.46, 9.19 | 2025-01-01 to 2025-12-31 | 365 |
-| **Total** | | | **2,588** |
+All hospitality booking records are synthetic.
+No confidential customer or company data is used.
 
-The dataset can be extended dynamically through
-additional pipeline executions.
+## 5. Data Engineering
 
-Generated data files are not included in the repository
-and must be reproduced through pipeline execution.
+### Data Ingestion
 
-## Project Structure
+The ingestion layer retrieves historical weather
+data from an external REST API and generates
+synthetic hospitality booking records.
 
-```text
-hospitality-data-platform/
-│
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-│
-├── data/
-│   ├── raw/
-│   │   └── weather/
-│   └── processed/
-│       └── weather/
-│
-├── docs/
-│
-├── logs/
-│   └── weather_pipeline.log
-│
-├── src/
-│   ├── ingestion/
-│   │   └── weather.py
-│   │
-│   └── experiments/
-│       ├── benchmark_formats.py
-│       ├── partition_weather.py
-│       └── query_weather.py
-│
-├── tests/
-│   └── test_weather.py
-│
-├── .gitignore
-├── README.md
-├── requirements.txt
-└── requirements-dev.txt
+Raw data is preserved before being transformed
+into structured analytical datasets.
+
+### Data Transformation
+
+The transformation pipeline includes:
+
+- Data type conversion
+- Missing-value validation
+- Duplicate detection
+- Booking date validation
+- Data integration
+- Room-night granularity transformation
+- Weather data enrichment
+
+### Data Storage
+
+Processed datasets are stored using Apache Parquet.
+
+Weather data is partitioned by geographical location
+and year to support efficient analytical queries
+and partition pruning.
+
+The project also includes experiments comparing
+CSV and Parquet storage formats and query performance.
+
+### Data Quality
+
+Data quality controls are implemented at multiple
+stages of the pipeline:
+
+- Python ingestion
+- Data transformation
+- PostgreSQL staging
+- PostgreSQL core
+
+Automated tests are implemented using Pytest.
+
+GitHub Actions provides continuous integration
+for the repository.
+
+## 6. PostgreSQL Database Architecture
+
+The relational database is organised into three
+separate schemas:
+
+| Schema | Purpose |
+|---|---|
+| staging | Temporary ingestion and validation |
+| core | Structured relational business data |
+| analytics | Analytical views and dimensional tables |
+
+The database loading pipeline supports:
+
+- Bulk data loading
+- SQL-based validation
+- Upsert operations
+- Transaction management
+- Rollback in case of failure
+- Referential integrity
+
+The staging and core loading operations are executed
+within a database transaction to prevent incomplete
+updates.
+
+## 7. Dimensional Data Warehouse
+
+The analytical layer follows a star schema design.
+
+```mermaid
+erDiagram
+    DIM_DATE ||--o{ FACT_ROOM_NIGHTS : date
+    DIM_PROPERTY ||--o{ FACT_ROOM_NIGHTS : property_id
+    DIM_ROOM ||--o{ FACT_ROOM_NIGHTS : room_id
+
+    DIM_DATE {
+        date date
+        int year
+        int month
+        int quarter
+        int day_of_week
+    }
+
+    DIM_PROPERTY {
+        string property_id
+        string property_name
+        string city
+        float latitude
+        float longitude
+    }
+
+    DIM_ROOM {
+        string room_id
+        string property_id
+        string room_name
+        int max_guests
+        decimal base_price
+    }
+
+    FACT_ROOM_NIGHTS {
+        date date
+        string property_id
+        string room_id
+        string booking_id
+        string booking_channel
+        int is_occupied
+        int number_of_guests
+        decimal daily_gross_revenue
+        float temperature_max
+        float temperature_min
+        float precipitation_mm
+    }
 ```
 
-Generated datasets, logs and virtual environments
-are excluded from version control.
+The fact table contains 43,840 records.
 
-## Getting Started
+Each record represents one room on one specific
+date, regardless of whether the room is occupied.
+
+This granularity supports consistent calculations
+of revenue, occupancy and hospitality performance
+indicators.
+
+## 8. Business Intelligence
+
+An interactive Power BI dashboard was developed
+using the PostgreSQL analytical data warehouse.
+
+The dashboard includes two analytical pages:
+
+### Business Overview
+
+- Gross revenue
+- Occupancy rate
+- Average Daily Rate (ADR)
+- Revenue per Available Room (RevPAR)
+- Monthly revenue trends
+- Property performance
+- Interactive geographical and temporal filters
+
+### Weather & Occupancy
+
+- Temperature trends
+- Monthly occupancy
+- Rainy versus dry days
+- Weather and occupancy comparison
+- Interactive property filters
+
+### Key Business Results
+
+| KPI | Value |
+|---|---:|
+| Total gross revenue | EUR 2,227,342 |
+| Occupancy rate | 55.89% |
+| ADR | EUR 90.90 |
+| RevPAR | EUR 50.81 |
+| Guest nights | 50,892 |
+| Highest-revenue property | City Residence |
+
+## 9. Machine Learning
+
+A Random Forest regression model was developed
+to estimate daily occupancy rates at property level.
+
+### Input Features
+
+- Property identifier
+- Month
+- Day of the week
+- Weekend indicator
+- Maximum temperature
+- Minimum temperature
+- Daily precipitation
+
+### Training Strategy
+
+A chronological train-test split was used to
+preserve the temporal structure of the data.
+
+| Dataset | Period | Observations |
+|---|---|---:|
+| Training | 2020–2024 | 9,135 |
+| Testing | 2025 | 1,825 |
+| Total | 2020–2025 | 10,960 |
+
+### Model Evaluation
+
+| Metric | Baseline | Random Forest |
+|---|---:|---:|
+| MAE | 0.3223 | 0.2842 |
+| RMSE | 0.3629 | 0.3387 |
+| R² | Approximately 0 | 0.1292 |
+
+The Random Forest achieves approximately a 12%
+reduction in MAE compared with a constant-mean
+baseline.
+
+The relatively low R² indicates limited predictive
+power, which is an important limitation of this
+experimental model.
+
+Predictions and model artefacts are generated
+locally by the machine learning pipeline.
+
+## 10. Generative AI: Hybrid Text-to-SQL Assistant
+
+A natural language analytical assistant was
+implemented using a local Qwen 2.5 1.5B model
+through Ollama.
+
+The chatbot converts natural language questions
+into PostgreSQL analytical queries.
+
+It uses a hybrid architecture combining
+predefined SQL queries with dynamically generated
+SQL for custom questions.
+
+```mermaid
+flowchart TD
+    A[User Question] --> B[Intent Recognition]
+
+    B --> C{Known Question?}
+
+    C -->|Yes| D[Predefined SQL]
+    C -->|No| E[Local Qwen LLM]
+
+    E --> F[AI-generated SQL]
+    D --> G[SQL Validation]
+    F --> G
+
+    G --> H[Read-only PostgreSQL Connection]
+    H --> I[Database Results]
+    I --> J[Deterministic Response Formatting]
+    J --> K[Streamlit Interface]
+```
+
+### Example Questions
+
+- What is the total gross revenue?
+- Which property generated the highest revenue?
+- What is the overall occupancy rate?
+- What was the gross revenue in 2025?
+- How does occupancy differ between rainy
+  and dry days?
+
+The predefined question patterns currently
+primarily support Italian.
+
+### Security Controls
+
+- Dedicated read-only database user
+- Restricted analytical schema access
+- SELECT-only query validation
+- Table and function allowlists
+- SQL statement parsing using SQLGlot
+- Database statement timeout
+- Result size limitation
+- Rejection of data modification statements
+
+Numerical responses are formatted directly
+from database results rather than being
+rewritten by the language model.
+
+This reduces numerical hallucinations but
+does not guarantee semantic SQL correctness.
+
+The security controls are intended for a local
+portfolio application and have not undergone
+a production security audit.
+
+## 11. Streamlit Web Application
+
+A local web application provides a unified
+interface for:
+
+- Natural language data exploration
+- SQL query inspection
+- Database result visualisation
+- Conversation history
+- Machine learning evaluation metrics
+- Actual versus predicted occupancy charts
+- Property-level prediction filtering
+
+The application integrates traditional analytics,
+machine learning and generative AI within a
+single user interface.
+
+## 12. Running the Application
 
 ### Prerequisites
 
 - Python 3.12
+- PostgreSQL
+- Ollama
 - Git
+- Power BI Desktop (optional)
 
-### Installation
-
-Clone the repository:
+### Clone the Repository
 
 ```bash
 git clone https://github.com/MicheleBertini/hospitality-data-platform.git
 cd hospitality-data-platform
 ```
 
-Create a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Activate the virtual environment on Windows:
+### Create a Virtual Environment
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-On Linux or macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-Install the required dependencies:
+### Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Development Dependencies
+### Database Configuration
 
-To install both runtime and development dependencies:
+Create a local `.env` file using `.env.example`
+as a reference.
 
-```bash
-python -m pip install -r requirements-dev.txt
-```
+Configure the PostgreSQL database connection
+and the dedicated chatbot database user.
 
-Development dependencies include Pytest for
-automated testing.
+Database credentials are excluded from
+version control.
 
-## Usage
+Before running the application, generate and
+process the source datasets, initialise the
+database schemas, execute the database loading
+pipeline and create the analytical warehouse.
 
-### Default Execution
+The SQL scripts are available in the `sql/`
+directory.
 
-```bash
-python src/ingestion/weather.py
-```
+### Machine Learning
 
-### Historical Data Extraction
-
-Extract six years of daily weather data for Novara, Italy:
-
-```bash
-python src/ingestion/weather.py --start-date 2020-01-01 --end-date 2025-12-31
-```
-
-Expected input records: 2,192 daily observations.
-
-The pipeline automatically creates annual partitions
-and merges the incoming data with existing records.
-
-### Custom Geographical Location
-
-Extract weather data for Milan, Italy:
+After creating the analytical warehouse:
 
 ```bash
-python src/ingestion/weather.py --latitude 45.46 --longitude 9.19 --start-date 2025-01-01 --end-date 2025-12-31
+python -m src.ml.prepare_dataset
+python -m src.ml.train_model
 ```
 
-Expected input records: 365 daily observations.
+### Local Language Model
 
-### Overlapping Historical Update
-
-Update a previously acquired period:
+Install and start Ollama, then download
+the required model:
 
 ```bash
-python src/ingestion/weather.py --start-date 2025-01-01 --end-date 2025-01-31
+ollama pull qwen2.5:1.5b
 ```
 
-Existing records outside the selected date range
-are preserved.
-
-### Incremental Data Acquisition
-
-Extend the historical dataset with additional dates:
+### Launch the Web Application
 
 ```bash
-python src/ingestion/weather.py --start-date 2026-01-01 --end-date 2026-01-31
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-New annual partitions are created automatically
-when required.
+Open the application at:
 
-### Debug Mode
-
-```bash
-python src/ingestion/weather.py --log-level DEBUG
-```
-
-### Available Arguments
-
-| Argument | Description | Default |
-| --- | --- | --- |
-| `--latitude` | Geographical latitude | 45.45 |
-| `--longitude` | Geographical longitude | 8.62 |
-| `--start-date` | Start date | 2025-01-01 |
-| `--end-date` | End date | 2025-01-07 |
-| `--timezone` | Timezone | Europe/Rome |
-| `--log-level` | Logging verbosity | INFO |
-
-For additional information:
-
-```bash
-python src/ingestion/weather.py --help
-```
-
-Use a consistent timezone for all acquisitions
-associated with the same geographic location.
-
-## Reading the Processed Data
-
-The complete partitioned dataset can be loaded
-directly into Pandas.
-
-### Read the Complete Dataset
-
-```python
-import pandas as pd
-
-df = pd.read_parquet("data/processed/weather")
-
-print(df.head())
-print(df.shape)
-```
-
-### Read a Specific Location
-
-```python
-df = pd.read_parquet(
-    "data/processed/weather",
-    filters=[
-        ("location", "==", "45.45_8.62")
-    ]
-)
-```
-
-### Apply Partition Pruning
-
-```python
-df = pd.read_parquet(
-    "data/processed/weather",
-    filters=[
-        ("location", "==", "45.45_8.62"),
-        ("year", "==", 2025)
-    ]
-)
-```
-
-### Combine Partition and Column Pruning
-
-```python
-df = pd.read_parquet(
-    "data/processed/weather",
-    filters=[
-        ("location", "==", "45.45_8.62"),
-        ("year", "==", 2025)
-    ],
-    columns=["temperature_max"]
-)
-
-print(df["temperature_max"].mean())
-```
-
-### Check Composite Key Uniqueness
-
-```python
-df = pd.read_parquet("data/processed/weather")
-
-duplicates = df.duplicated(
-    subset=["location", "date"]
-).sum()
-
-print("Total records:", len(df))
-print("Duplicate keys:", duplicates)
-```
-
-## Logging and Monitoring
-
-The pipeline uses structured logging to monitor
-data processing operations.
-
-Logged information includes:
-
-- Pipeline execution parameters.
-- API request status.
-- Dataset dimensions.
-- Data transformation results.
-- Data quality validation results.
-- Existing and newly created partitions.
-- Number of records written to each partition.
-- Pipeline execution time.
-- Exceptions and error details.
-
-Logs are stored in:
-
-```text
-logs/weather_pipeline.log
-```
-
-Available logging levels:
-
-- DEBUG
-- INFO
-- WARNING
-- ERROR
-- CRITICAL
-
-## Automated Testing
-
-The project includes an automated test suite
-implemented using Pytest.
-
-| Test Category | Number of Tests |
-| --- | ---: |
-| Data Transformation | 1 |
-| Data Quality | 6 |
-| API Extraction | 1 |
-| API Error Handling | 4 |
-| Data Storage | 2 |
-| **Total** | **14** |
-
-Implemented testing scenarios include:
-
-- Data transformation correctness.
-- Empty datasets.
-- Missing values.
-- Duplicate dates.
-- Invalid temperature values.
-- Negative precipitation values.
-- Successful API extraction.
-- HTTP 400 errors.
-- HTTP 500 errors.
-- API timeouts.
-- Connection errors.
-- JSON persistence.
-- CSV persistence.
-
-API tests use mocked HTTP responses to avoid
-dependencies on external network availability.
-
-Storage tests use temporary directories to avoid
-modifying existing project datasets.
-
-The original storage tests do not yet provide
-dedicated coverage for the partitioned Parquet
-upsert implementation.
+http://localhost:8501
 
 ### Run Automated Tests
 
 ```bash
-python -m pytest -v
+python -m pytest
 ```
 
-## Continuous Integration
-
-GitHub Actions is used to automatically execute
-the test suite.
-
-The workflow is triggered by:
-
-- Pushes to the main branch.
-- Pull requests targeting the main branch.
-
-The workflow performs the following operations:
-
-1. Checkout the GitHub repository.
-2. Configure Python 3.12.
-3. Install project dependencies.
-4. Execute the automated test suite.
-
-```mermaid
-flowchart LR
-    A[Git Push or Pull Request] --> B[GitHub Actions]
-    B --> C[Configure Python]
-    C --> D[Install Dependencies]
-    D --> E[Run Pytest]
-    E --> F{Tests Passed?}
-    F -->|Yes| G[Success]
-    F -->|No| H[Failure]
-```
-
-The CI workflow is defined in:
+## 13. Project Structure
 
 ```text
-.github/workflows/ci.yml
+hospitality-data-platform/
+|
+|-- .github/workflows/
+|-- data/
+|-- docs/
+|-- models/
+|-- powerbi/
+|-- sql/
+|   |-- analytics/
+|-- src/
+|   |-- ingestion/
+|   |-- generators/
+|   |-- transformation/
+|   |-- database/
+|   |-- experiments/
+|   |-- ml/
+|   |-- chatbot/
+|-- tests/
+|-- app.py
+|-- .env.example
+|-- .gitignore
+|-- requirements.txt
+|-- README.md
 ```
 
-Continuous Integration has been successfully configured
-and executed. Continuous Delivery and Continuous
-Deployment are not yet implemented.
+Generated datasets and local credentials
+are not intended to be committed to GitHub.
 
-## Experimental Scripts
+## 14. Limitations
 
-The project includes separate experimental scripts
-used to investigate data engineering concepts.
+This project is designed as a technical portfolio
+and educational data platform rather than a
+production-ready hospitality management system.
 
-| Script | Purpose |
-| --- | --- |
-| `benchmark_formats.py` | Compare CSV and Parquet storage and reading performance |
-| `partition_weather.py` | Evaluate annual Hive-style partitioning |
-| `query_weather.py` | Compare full scans and pruning strategies |
+Current limitations include:
 
-These experiments are independent of the main
-weather ingestion pipeline.
+- Synthetic hospitality booking data
+- Limited number of properties
+- No causal relationship established between
+  weather and booking behaviour
+- Limited machine learning predictive performance
+- Historical test-set predictions rather than
+  operational future forecasts
+- Potential semantic errors in AI-generated SQL
+- Limited reasoning capabilities of the local
+  1.5-billion-parameter language model
+- Independent question processing without
+  conversational context
+- Analytical warehouse snapshots requiring
+  explicit refresh
+- Local application deployment
 
-They were originally executed using the legacy
-non-partitioned CSV and Parquet datasets.
+AI-generated results should be verified before
+being used for business decisions.
 
-The current ingestion pipeline writes directly
-to partitioned storage, so reproducing the original
-experiments requires regenerating the legacy inputs.
+## 15. Future Improvements
 
-The partitioning experiment should not be repeatedly
-executed against an existing experimental output
-directory without cleaning it first, as this may
-introduce duplicate files.
+Potential extensions include:
 
-## Current Limitations
+- Scheduled pipeline orchestration
+- Incremental data warehouse refresh
+- Cloud-based deployment
+- Advanced time-series forecasting
+- Parameterised analytical query templates
+- More powerful language models
+- Expanded automated testing
+- Data observability and monitoring
 
-- Incremental extraction requires explicit date ranges.
-- Automatic watermark management is not yet implemented.
-- Full schema validation is not yet implemented.
-- Expected date coverage validation is not yet implemented.
-- API retry mechanisms are not yet implemented.
-- Concurrent writes are not supported.
-- Dataset-level transactions are not implemented.
-- Updated annual partitions are rewritten entirely.
-- Raw responses with identical location and date ranges
-  are overwritten.
-- Consistent timezones are assumed for each location.
-- Partitioned storage and upsert operations have been
-  manually verified but are not yet covered by
-  dedicated automated tests.
-- Database integration is planned.
-- Pipeline orchestration is planned.
-- Large-scale distributed processing is planned.
+## 16. Skills Demonstrated
 
-## Data Source
+- End-to-end data engineering
+- REST API integration
+- ETL pipeline development
+- Data quality management
+- Columnar storage and partitioning
+- Relational database design
+- Dimensional data modelling
+- Advanced SQL analytics
+- Database transaction management
+- Business intelligence and KPI development
+- Machine learning evaluation
+- Local LLM integration
+- Text-to-SQL architecture
+- Secure database access
+- Interactive application development
+- Version control and continuous integration
 
-Weather data is provided by Open-Meteo.
-
-Website:
-
-https://open-meteo.com/
-
-Historical Weather API:
-
-https://open-meteo.com/en/docs/historical-weather-api
-
-The project uses publicly accessible historical
-meteorological data.
-
-## Development Roadmap
-
-### Phase 0 - Project Setup
-
-- [x] Initialise GitHub repository
-- [x] Configure local development environment
-- [x] Define project objectives and architecture
-- [x] Initialise Python virtual environment
-- [x] Configure project dependencies
-- [x] Separate runtime and development dependencies
-
-### Phase 1 - Data Ingestion
-
-- [x] Connect to weather API
-- [x] Collect historical weather data
-- [x] Implement raw JSON storage
-- [x] Implement configurable command-line arguments
-- [x] Implement error handling and logging
-- [x] Implement multi-location data ingestion
-- [x] Organise raw data by location and date range
-- [ ] Import booking data
-- [ ] Integrate tourism open data
-- [ ] Generate calendar data
-- [ ] Integrate local events data
-
-### Phase 2 - Data Transformation and Quality
-
-- [x] Standardise weather data column names
-- [x] Convert weather data types
-- [x] Implement basic data quality checks
-- [x] Implement duplicate handling through upsert
-- [x] Develop automated unit tests
-- [ ] Implement complete schema validation
-- [ ] Implement expected date coverage validation
-- [ ] Develop missing value remediation strategies
-- [ ] Integrate multiple data sources
-
-### Phase 3 - Data Lake and Storage Optimisation
-
-- [x] Implement Bronze and Silver storage layers
-- [x] Introduce Apache Parquet
-- [x] Implement Snappy compression
-- [x] Compare CSV and Parquet performance
-- [x] Implement Hive-style partitioning
-- [x] Evaluate partitioning storage overhead
-- [x] Implement geographic and temporal partitioning
-- [x] Evaluate column pruning
-- [x] Evaluate partition pruning
-- [x] Investigate predicate pushdown
-- [x] Implement logical composite keys
-- [x] Implement upsert operations
-- [x] Verify idempotent record handling
-- [x] Implement incremental loading with explicit dates
-- [x] Implement atomic individual file replacement
-- [ ] Implement automatic watermark management
-- [ ] Implement dedicated partitioned storage tests
-
-### Phase 4 - Data Warehouse
-
-- [ ] Configure PostgreSQL
-- [ ] Design relational data model
-- [ ] Define primary and foreign keys
-- [ ] Implement relational database constraints
-- [ ] Develop SQL-based transformation processes
-- [ ] Design dimensional data model
-- [ ] Implement Star Schema
-- [ ] Implement fact and dimension tables
-- [ ] Integrate weather and booking data
-- [ ] Develop incremental database loading strategies
-- [ ] Implement database upsert operations
-- [ ] Develop analytical SQL queries
-- [ ] Implement Gold Layer datasets
-
-### Phase 5 - Big Data and Lakehouse
-
-- [ ] Introduce PySpark
-- [ ] Implement Spark DataFrame transformations
-- [ ] Develop Spark SQL queries
-- [ ] Explore distributed data processing
-- [ ] Introduce Delta Lake
-- [ ] Implement Delta Lake merge operations
-- [ ] Explore transactional data storage
-- [ ] Evaluate large-scale data processing strategies
-
-### Phase 6 - Automation and Infrastructure
-
-- [x] Configure GitHub Actions
-- [x] Implement Continuous Integration
-- [x] Automate unit test execution
-- [ ] Containerise the application with Docker
-- [ ] Implement Apache Airflow workflows
-- [ ] Define pipeline dependencies
-- [ ] Implement scheduled data ingestion
-- [ ] Configure automated incremental processing
-- [ ] Implement pipeline monitoring and alerting
-- [ ] Implement API retry strategies
-
-### Phase 7 - Business Intelligence
-
-- [ ] Define business KPIs
-- [ ] Develop Power BI dashboards
-- [ ] Analyse occupancy and revenue
-- [ ] Analyse seasonal demand
-- [ ] Investigate weather and occupancy relationships
-- [ ] Analyse booking behaviour
-
-### Phase 8 - Machine Learning
-
-- [ ] Perform exploratory data analysis
-- [ ] Develop feature engineering pipelines
-- [ ] Implement baseline forecasting models
-- [ ] Train and evaluate advanced models
-- [ ] Track experiments with MLflow
-- [ ] Develop demand forecasting pipelines
-- [ ] Deploy forecasting API
-
-### Phase 9 - AI Engineering
-
-- [ ] Integrate a Large Language Model
-- [ ] Implement Text-to-SQL functionality
-- [ ] Develop secure database interaction
-- [ ] Integrate forecasting capabilities
-- [ ] Evaluate AI-generated responses
-- [ ] Build an interactive AI assistant
-
-## Expected Business Outcomes
-
-- Automated data collection and processing.
-- Centralised integration of heterogeneous data sources.
-- Improved data quality and accessibility.
-- Efficient historical data storage.
-- Monitoring of hospitality performance.
-- Analysis of seasonal and meteorological demand patterns.
-- Data-driven demand forecasting.
-- AI-powered business decision support.
-
-## Data Privacy
-
-Public datasets and synthetic or anonymised booking data
-will be used throughout the project.
-
-No personal guest information or confidential business
-credentials will be published.
-
-Generated datasets, logs and local environment files
-are excluded from version control.
-
-## Project Status
-
-Currently in development.
-
-The historical weather ingestion pipeline and the initial
-local data lake architecture have been implemented.
-
-Completed components include:
-
-- Historical REST API ingestion.
-- Data transformation and validation.
-- Bronze and Silver storage layers.
-- Partitioned Parquet storage.
-- Incremental upsert processing.
-- Multi-location data ingestion.
-- Storage and query optimisation experiments.
-- Automated unit testing.
-- Continuous Integration.
-
-The next development phase focuses on booking data
-ingestion, integration of heterogeneous data sources
-and PostgreSQL Data Warehouse implementation.
-
-The platform is being developed incrementally,
-with each phase documented and version-controlled.
-
-## Author
+## 17. Author
 
 **Michele Bertini**
 
-MSc in Mathematical Engineering - Statistical Learning  
+MSc in Mathematical Engineering — Statistical Learning
+
 Politecnico di Milano
 
-Interests: Data Engineering, Machine Learning,
-Artificial Intelligence and Applied Mathematics.
+GitHub: https://github.com/MicheleBertini
